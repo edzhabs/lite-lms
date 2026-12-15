@@ -75,25 +75,34 @@ function StatusBadge({ booking, now }: { booking: Consultation; now: number }) {
   );
 }
 
-type ListProps = {
+export type ListView =
+  | { role: 'admin'; renderActions?: never }
+  | {
+      role: 'student';
+      renderActions: (booking: Consultation, clock: { now: number; timeZone: string }) => ReactNode;
+    };
+
+type ListProps = ListView & {
   consultations: Consultation[];
   now: number;
   timeZone: string;
-  renderActions: (booking: Consultation) => ReactNode;
 };
 
-export function ConsultationList({ consultations, now, timeZone, renderActions }: ListProps) {
+export function ConsultationList({ consultations, now, timeZone, role, renderActions }: ListProps) {
+  const isAdmin = role === 'admin';
+  const nameLabel = isAdmin ? 'block text-xs font-medium text-muted lg:sr-only' : 'sr-only';
   return (
-    <>
+    <div className={isAdmin ? 'admin-consultations' : undefined}>
       <div
         className="consultation-grid hidden border-y border-[#e4ebe7] bg-[#f7f9f8] py-3 text-xs font-semibold tracking-wider text-muted uppercase lg:grid"
         aria-hidden
       >
+        {isAdmin && <span>Student</span>}
         <span>Teacher</span>
         <span>Date &amp; time</span>
         <span>Reason</span>
         <span>Status</span>
-        <span className="text-right">Actions</span>
+        {!isAdmin && <span className="text-right">Actions</span>}
       </div>
       <ul className="space-y-4 lg:space-y-0">
         {consultations.map((booking) => (
@@ -101,9 +110,23 @@ export function ConsultationList({ consultations, now, timeZone, renderActions }
             key={booking.id}
             className="consultation-grid grid gap-y-3 rounded-2xl border border-[#dae5df] bg-white py-4 text-sm lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-[#e5ebe8] lg:last:border-b-0"
           >
-            <div className="flex min-w-0 items-center gap-2.5 font-semibold">
+            {isAdmin && (
+              <div className="min-w-0 font-semibold wrap-anywhere">
+                <span className={nameLabel}>Student </span>
+                {booking.firstName} {booking.lastName}
+              </div>
+            )}
+            <div
+              className={cn(
+                'flex min-w-0 items-center gap-2.5 font-semibold',
+                isAdmin && 'col-span-2 lg:col-auto',
+              )}
+            >
               <TeacherAvatar name={booking.teacher.name} />
-              <span className="wrap-anywhere">{booking.teacher.name}</span>
+              <span className="wrap-anywhere">
+                <span className={nameLabel}>Teacher </span>
+                {booking.teacher.name}
+              </span>
             </div>
             <div className="col-span-2 flex items-center gap-2 text-muted lg:col-auto lg:block">
               <CalendarDays className="size-4 shrink-0 lg:hidden" aria-hidden />
@@ -123,18 +146,20 @@ export function ConsultationList({ consultations, now, timeZone, renderActions }
             <div className="col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto lg:justify-self-start">
               <StatusBadge booking={booking} now={now} />
             </div>
-            {renderActions(booking)}
+            {renderActions?.(booking, { now, timeZone })}
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
 export function Pagination({
+  basePath,
   pagination,
   status,
 }: {
+  basePath: string;
   pagination: ConsultationPage['pagination'];
   status?: Status;
 }) {
@@ -157,7 +182,7 @@ export function Pagination({
           <Link
             className={button}
             aria-label="Previous page"
-            href={'/dashboard' + listSearch({ page: page - 1, status })}
+            href={basePath + listSearch({ page: page - 1, status })}
           >
             <ChevronLeft className="size-4" />
           </Link>
@@ -173,7 +198,7 @@ export function Pagination({
           <Link
             className={button}
             aria-label="Next page"
-            href={'/dashboard' + listSearch({ page: page + 1, status })}
+            href={basePath + listSearch({ page: page + 1, status })}
           >
             <ChevronRight className="size-4" />
           </Link>

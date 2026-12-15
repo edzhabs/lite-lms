@@ -24,12 +24,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return result;
 }
 
-export function useConsultations(studentId: string, { page, status }: ListFilters) {
+export function useConsultations(
+  role: 'student' | 'admin',
+  userId: string,
+  { page, status }: ListFilters,
+) {
+  const endpoint = role === 'admin' ? 'admin/consultations' : 'consultations';
   const params = new URLSearchParams({ page: String(page) });
   if (status) params.set('status', status);
   return useQuery({
-    queryKey: ['student', studentId, 'consultations', page, status],
-    queryFn: ({ signal }) => request<ConsultationPage>('consultations?' + params, { signal }),
+    queryKey: [role, userId, 'consultations', page, status],
+    queryFn: ({ signal }) => request<ConsultationPage>(endpoint + '?' + params, { signal }),
   });
 }
 

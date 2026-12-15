@@ -33,6 +33,10 @@
     @media (width >= 64rem) {
       grid-template-columns: 1.13fr 1.04fr minmax(0, 1.25fr) 7.1rem 11rem;
       @apply gap-x-4 px-6;
+
+      .admin-consultations & {
+        grid-template-columns: 1fr 1.2fr 1.1fr minmax(0, 1.4fr) 7.1rem;
+      }
     }
   }
 

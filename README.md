@@ -3,7 +3,7 @@
 Lite LMS is a student consultation app built with Next.js 16 App Router,
 strict TypeScript and local Supabase. Students can register, sign in and
 manage their own consultations on desktop or mobile. Admins have read-only
-access to all bookings through the API. The admin list UI is still to come.
+access to all bookings through the admin dashboard.
 
 ## Run locally
 
@@ -87,6 +87,19 @@ if you've edited the sample bookings.
 5. Find the seeded **Review assignment feedback** booking under **Scheduled**.
    Once a booking ends, it is labelled **Incomplete** until you choose
    **Mark complete**. Use **Mark incomplete** to reopen it.
+
+## Try the admin dashboard
+
+Sign in as `admin@example.com` and open [All consultations](http://localhost:3000/admin).
+The demo starts with eight bookings across two students. The Student column
+shows the name entered on each booking. The account that created the booking
+retains ownership regardless of the name entered.
+
+Filter by status or browse ten bookings per page, latest scheduled date first.
+To check updates, book or reschedule as a student in a separate browser profile
+and refresh the admin page. Admins can review bookings but cannot change them.
+The page and API both verify the admin role, and database policies restrict
+writes to students managing their own bookings.
 
 ## Development commands
 
