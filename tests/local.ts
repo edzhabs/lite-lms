@@ -5,14 +5,10 @@ import { parseEnv } from 'node:util';
 
 export const app = `http://127.0.0.1:${Number(process.env.TEST_APP_PORT ?? 3000)}`;
 export const reason = `Test ${randomUUID()}`;
-export const signupEmail = `test-${randomUUID()}@example.com`;
+export const signupEmail = `test-${randomUUID()}@test.com`;
 export const sarah = '20000000-0000-4000-8000-000000000001';
 export const james = '20000000-0000-4000-8000-000000000002';
-export const studentDemoPassword = 'LocalDemo-123!';
-
-export function demoPassword(email: string) {
-  return email === 'admin@example.com' ? '12345678' : studentDemoPassword;
-}
+export const demoPassword = '12345678';
 
 function runFixtureSql(sql: string) {
   const env = parseEnv(readFileSync('.env.local', 'utf8'));

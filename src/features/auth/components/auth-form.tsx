@@ -73,7 +73,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="you@test.com"
               required
               className="pl-11"
               aria-invalid={!!errors.email}

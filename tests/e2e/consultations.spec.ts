@@ -1,21 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import {
-  createElapsedFixture,
-  demoPassword,
-  reason,
-  removeFixtures,
-  signupEmail,
-  studentDemoPassword,
-} from '../local';
+import { createElapsedFixture, demoPassword, reason, removeFixtures, signupEmail } from '../local';
 
-const password = studentDemoPassword;
 const bookingReason = 'Booking ' + reason;
 
 async function signIn(page: Page, account: 'student1' | 'student2' | 'admin') {
-  const email = account + '@example.com';
+  const email = account + '@test.com';
   await page.goto('/login');
   await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(demoPassword(email));
+  await page.getByLabel('Password', { exact: true }).fill(demoPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(account === 'admin' ? '/admin' : '/dashboard');
 }
@@ -47,15 +39,15 @@ test('a new student can sign up and sign out, and protected pages require login'
   await page.goto('/admin');
   await expect(page).toHaveURL('/login');
   await page.getByLabel('Email address').fill(signupEmail);
-  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(demoPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Invalid email or password.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Sign up' }).click();
   await expect(page.getByRole('heading', { name: 'Create an account' })).toBeVisible();
   await page.getByLabel('Email address').fill(signupEmail);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Confirm password', { exact: true }).fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(demoPassword);
+  await page.getByLabel('Confirm password', { exact: true }).fill(demoPassword);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('No consultations yet')).toBeVisible();
   await signOut(page);

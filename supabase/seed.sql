@@ -8,19 +8,19 @@ insert into auth.users (
 )
 select
   '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated',
-  email, extensions.crypt(password, extensions.gen_salt('bf')), now(),
+  email, extensions.crypt('12345678', extensions.gen_salt('bf')), now(),
   '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', ''
 from (values
-  ('10000000-0000-4000-8000-000000000001'::uuid, 'student1@example.com', 'LocalDemo-123!'),
-  ('10000000-0000-4000-8000-000000000002'::uuid, 'student2@example.com', 'LocalDemo-123!'),
-  ('10000000-0000-4000-8000-000000000003'::uuid, 'admin@example.com', '12345678')
-) as accounts(id, email, password);
+  ('10000000-0000-4000-8000-000000000001'::uuid, 'student1@test.com'),
+  ('10000000-0000-4000-8000-000000000002'::uuid, 'student2@test.com'),
+  ('10000000-0000-4000-8000-000000000003'::uuid, 'admin@test.com')
+) as accounts(id, email);
 
 insert into auth.identities (user_id, provider_id, provider, identity_data, created_at, updated_at)
 select id, id::text, 'email',
        jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), now(), now()
 from auth.users
-where email in ('student1@example.com', 'student2@example.com', 'admin@example.com');
+where email in ('student1@test.com', 'student2@test.com', 'admin@test.com');
 
 update public.profiles set role = 'admin' where id = '10000000-0000-4000-8000-000000000003';
 

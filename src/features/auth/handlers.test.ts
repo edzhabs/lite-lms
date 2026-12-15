@@ -16,7 +16,7 @@ vi.mock('@/lib/auth/session', async (importOriginal) => ({
 }));
 
 const origin = 'http://localhost:3000';
-const credentials = JSON.stringify({ email: 'alex@example.com', password: 'test-password' });
+const credentials = JSON.stringify({ email: 'alex@test.com', password: 'test-password' });
 function request(body = credentials, source = origin) {
   return new Request(origin + '/api/auth/login', {
     method: 'POST',
@@ -47,7 +47,7 @@ describe('authentication endpoints', () => {
     for (const body of [
       '{',
       'null',
-      '{"email":"a@example.com","password":"abcdefgh","role":"admin"}',
+      '{"email":"a@test.com","password":"abcdefgh","role":"admin"}',
     ]) {
       expect((await signup(request(body))).status).toBe(400);
     }

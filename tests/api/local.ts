@@ -6,7 +6,7 @@ export async function login(email: string) {
     method: 'POST',
     redirect: 'manual',
     headers: { origin: app, 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password: demoPassword(email) }),
+    body: JSON.stringify({ email, password: demoPassword }),
   });
   expect(response.status).toBe(200);
   const cookies = response.headers.getSetCookie();

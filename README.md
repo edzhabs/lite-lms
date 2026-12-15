@@ -56,14 +56,14 @@ npx supabase db reset
 npm run db:test
 ```
 
-The two demo students use `LocalDemo-123!`. The demo admin uses `12345678`.
+All three local demo accounts use `12345678`.
 Never provision these accounts in a hosted environment.
 
-| Email                  | Role    | Landing page | Database access after reset |
-| ---------------------- | ------- | ------------ | --------------------------- |
-| `student1@example.com` | Student | `/dashboard` | Five for Alex Taylor        |
-| `student2@example.com` | Student | `/dashboard` | Three for Sam Lee           |
-| `admin@example.com`    | Admin   | `/admin`     | All eight, read-only        |
+| Email               | Role    | Landing page | Database access after reset |
+| ------------------- | ------- | ------------ | --------------------------- |
+| `student1@test.com` | Student | `/dashboard` | Five for Alex Taylor        |
+| `student2@test.com` | Student | `/dashboard` | Three for Sam Lee           |
+| `admin@test.com`    | Admin   | `/admin`     | All eight, read-only        |
 
 To check permissions, sign in as a student and open `/admin`. You should
 return to `/dashboard`. Sign out, then sign in as the admin and try the
@@ -83,14 +83,14 @@ remaining steps. You can use a second browser profile for the other student.
 
 ### Student dashboard
 
-1. Sign in as `student1@example.com`. **My consultations** lists the latest
+1. Sign in as `student1@test.com`. **My consultations** lists the latest
    scheduled date first. Filter by status or use the page controls to browse.
    The URL retains your current page and filter.
 2. Select **Book consultation**. Enter a name and reason, select a teacher,
    then choose a date and an available 30-minute slot. Times use the browser's
    timezone. The picker shows the UTC offset to distinguish repeated times
    when clocks change.
-3. Sign in as `student2@example.com` in the second profile. Check that the
+3. Sign in as `student2@test.com` in the second profile. Check that the
    booking is absent from this student's list and the same teacher's reserved
    time is unavailable. Return to the first profile.
 4. Choose **Reschedule** to see the current booking and change only its time.
@@ -104,7 +104,7 @@ remaining steps. You can use a second browser profile for the other student.
 
 ### Admin dashboard
 
-Sign in as `admin@example.com` and open [All consultations](http://localhost:3000/admin).
+Sign in as `admin@test.com` and open [All consultations](http://localhost:3000/admin).
 The demo starts with eight bookings across two students. The Student column
 shows the name entered on each booking. The account that created the booking
 retains ownership regardless of the name entered.

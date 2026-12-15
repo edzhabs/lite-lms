@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { authFormSchema, loginSchema, signupSchema } from './schemas';
 
-const credentials = { email: 'alex@example.com', password: 'abc 1234' };
+const credentials = { email: 'alex@test.com', password: 'abc 1234' };
 
 describe('authentication input', () => {
   it('trims the email and preserves the exact password', () => {
-    const login = loginSchema.parse({ email: ' alex@example.com ', password: ' secret ' });
-    expect(login).toEqual({ email: 'alex@example.com', password: ' secret ' });
+    const login = loginSchema.parse({ email: ' alex@test.com ', password: ' secret ' });
+    expect(login).toEqual({ email: 'alex@test.com', password: ' secret ' });
   });
 
   it.each([

@@ -20,7 +20,7 @@ describe('verified page access', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     claims.mockResolvedValue({
-      data: { claims: { sub: '123', email: 'alex@example.com', user_metadata: { role: 'admin' } } },
+      data: { claims: { sub: '123', email: 'alex@test.com', user_metadata: { role: 'admin' } } },
     });
     profile.mockResolvedValue({ data: { role: 'student' } });
   });
@@ -28,7 +28,7 @@ describe('verified page access', () => {
   it('takes the role from the profile even when metadata says admin', async () => {
     await expect(requireRole('student')).resolves.toEqual({
       id: '123',
-      email: 'alex@example.com',
+      email: 'alex@test.com',
       role: 'student',
     });
     await expect(requireRole('admin')).rejects.toThrow('Redirect to /dashboard');

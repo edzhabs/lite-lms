@@ -23,12 +23,12 @@ let elapsedId: string;
 
 beforeAll(async () => {
   elapsedId = createElapsedFixture();
-  student = await login('student1@example.com');
+  student = await login('student1@test.com');
   // Confirm the running app can see this run's local fixture before any HTTP writes.
   const initial = await list(student, 'pageSize=50&status=scheduled');
   expect(initial.data.some((row) => row.id === elapsedId && row.reason === reason)).toBe(true);
-  otherStudent = await login('student2@example.com');
-  admin = await login('admin@example.com');
+  otherStudent = await login('student2@test.com');
+  admin = await login('admin@test.com');
 });
 
 afterAll(async () => {
