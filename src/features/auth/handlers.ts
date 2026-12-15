@@ -1,13 +1,8 @@
 import 'server-only';
+import { failure, isSameOrigin, json, readJson } from '@/lib/api';
 import { getCurrentUser, getDashboardPath } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { loginSchema, signupSchema } from './schemas';
-
-const headers = { 'Cache-Control': 'private, no-store' };
-
-function failure(status: number, code: string, message: string) {
-  return Response.json({ error: { code, message } }, { status, headers });
-}
 
 function unavailable() {
   return failure(
@@ -17,29 +12,19 @@ function unavailable() {
   );
 }
 
-function sameOrigin(request: Request) {
-  const url = new URL(request.url);
-  const host = request.headers.get('host') ?? url.host;
-  return request.headers.get('origin') === `${url.protocol}//${host}`;
-}
-
 export async function handleAuth(request: Request, action: 'login' | 'signup' | 'logout') {
-  if (!sameOrigin(request)) return failure(403, 'INVALID_ORIGIN', 'Request origin rejected.');
+  if (!isSameOrigin(request)) return failure(403, 'INVALID_ORIGIN', 'Request origin rejected.');
 
   try {
     const supabase = await createClient();
     if (action === 'logout') {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) return failure(500, 'LOGOUT_FAILED', 'Unable to sign out. Please try again.');
-      return Response.json({ data: { redirectTo: '/login' } }, { headers });
+      return json({ data: { redirectTo: '/login' } });
     }
 
     const schema = action === 'login' ? loginSchema : signupSchema;
-    const body =
-      request.headers.get('content-type')?.split(';')[0] === 'application/json'
-        ? await request.json().catch(() => null)
-        : null;
-    const credentials = schema.safeParse(body);
+    const credentials = schema.safeParse(await readJson(request));
     if (!credentials.success) {
       return failure(400, 'INVALID_INPUT', 'Check your email and password.');
     }
@@ -65,7 +50,7 @@ export async function handleAuth(request: Request, action: 'login' | 'signup' | 
     }
 
     if (action === 'signup' && !data.session) {
-      return Response.json({ data: { confirmationRequired: true } }, { status: 201, headers });
+      return json({ data: { confirmationRequired: true } }, 201);
     }
 
     const identity = await getCurrentUser(supabase);
@@ -81,9 +66,9 @@ export async function handleAuth(request: Request, action: 'login' | 'signup' | 
       return failure(401, 'INVALID_SESSION', 'Your session expired. Please sign in again.');
     }
 
-    return Response.json(
+    return json(
       { data: { redirectTo: getDashboardPath(identity.user.role) } },
-      { status: action === 'signup' ? 201 : 200, headers },
+      action === 'signup' ? 201 : 200,
     );
   } catch {
     return unavailable();

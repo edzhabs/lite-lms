@@ -1,8 +1,32 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(16);
 
 set local time zone 'UTC';
+
+-- Isolate the real update trigger from the UTC grid. Each test creates and
+-- completes a row within one statement, so both use the same statement clock.
+create temp table boundary_booking as select * from public.consultations with no data;
+create trigger check_completion_time
+before update on boundary_booking
+for each row execute function private.enforce_consultation_rules();
+
+create function pg_temp.complete_after(elapsed interval)
+returns boolean language plpgsql as $$
+begin
+  insert into boundary_booking (status, scheduled_at)
+  values ('scheduled', statement_timestamp() - elapsed);
+  update boundary_booking set status = 'completed';
+  return (select completed_at = scheduled_at + interval '30 minutes' from boundary_booking);
+end;
+$$;
+
+select throws_ok(
+  $$select pg_temp.complete_after(interval '29 minutes 59.999999 seconds')$$,
+  'P0001', 'The consultation has not ended', 'Reject completion just before the end'
+);
+select ok(pg_temp.complete_after(interval '30 minutes'), 'Allow completion at the exact end');
+
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
 

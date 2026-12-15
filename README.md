@@ -2,9 +2,9 @@
 
 Lite LMS is a student consultation app built with Next.js 16 App Router,
 strict TypeScript and local Supabase. Users can register, sign in and access
-a protected landing page for their role. The database supports booking,
-rescheduling, cancellation and completion. The consultation API and dashboard
-lists are still to come.
+a protected landing page for their role. Students can book, reschedule,
+cancel, complete and reopen consultations through the API. Admins have
+read-only access to all bookings. The dashboard lists and forms are upcoming.
 
 ## Run locally
 
@@ -80,11 +80,63 @@ if you've edited the sample bookings.
 | `npm run format:check` | Check formatting without writing files                                |
 | `npm run lint`         | Run ESLint with Next.js and TypeScript rules                          |
 | `npm run typecheck`    | Generate Next.js route types and run TypeScript without emitting code |
-| `npm test`             | Run Vitest once                                                       |
+| `npm test`             | Run unit tests without a running server                               |
+| `npm run test:api`     | Run HTTP integration tests against the local app and Supabase         |
 | `npm run db:test`      | Run the pgTAP tests against local Supabase                            |
 | `npm run db:types`     | Regenerate and format the public schema types from local Supabase     |
 | `npm run build`        | Build the production app                                              |
 | `npm start`            | Serve the production build after stopping the dev server              |
+
+## Checking the consultation API
+
+After local setup, start Next.js with `npm run dev -- --hostname 127.0.0.1`.
+Keep it running on port 3000 and use a second terminal for the tests.
+
+```sh
+npm run db:test
+npm run test:api
+```
+
+The [HTTP tests](tests/api/consultations.test.ts) expect the local demo data,
+`NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and Docker access to
+`supabase_db_lite-lms`. They sign in as both students and the admin, exercise
+all six endpoints and race simultaneous bookings. Run one suite at a time.
+
+The test helper uses Docker and psql to insert an elapsed fixture in a
+transaction, as in the seed script. Each run marks its bookings with a
+unique reason and removes only those rows during teardown. The suite
+does not reset the database. The application uses only the signed-in
+caller's Supabase client.
+
+### Endpoints
+
+Sign in through the app first. Requests use its session cookies. Send
+same-origin writes with `Content-Type: application/json`.
+
+| Method and path                       | Access  | Inputs and behaviour                                                                                     |
+| ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `GET /api/teachers`                   | Student | Return teachers as `{ id, name }`                                                                        |
+| `GET /api/teachers/{id}/availability` | Student | Supply `date=YYYY-MM-DD` and an IANA `timeZone`, such as `Australia/Sydney`, to get available UTC starts |
+| `GET /api/consultations`              | Student | List the caller's bookings                                                                               |
+| `POST /api/consultations`             | Student | Send `firstName`, `lastName`, `reason`, `teacherId` and `scheduledAt`. Returns 201                       |
+| `PATCH /api/consultations/{id}`       | Owner   | Send either a new `scheduledAt` or one `status`. Use `scheduled` to reopen a completed booking           |
+| `GET /api/admin/consultations`        | Admin   | List bookings across all students                                                                        |
+
+For booking and rescheduling, use a future start from availability with
+an explicit UTC offset or `Z`. Each successful write returns the updated
+booking, including its teacher, status and lifecycle timestamps.
+
+Both lists accept `page` (default 1), `pageSize` (default 10, maximum 50)
+and an optional `status` of `scheduled`, `completed` or `cancelled`.
+Bookings sort by scheduled start, latest first, then by descending ID.
+Responses contain `{ data }` and the lists also include
+`pagination: { page, pageSize, total }` for the selected filter.
+
+Errors use `{ error: { code, message } }`. Invalid input returns 400, missing
+sessions return 401 and forbidden roles or origins return 403. Missing and
+inaccessible bookings have the same 404 response. On a 409 with
+`SLOT_UNAVAILABLE`, refresh availability and choose another time.
+`INVALID_TRANSITION` means the current booking state prevents that action.
 
 ## Implementation notes
 
@@ -121,7 +173,7 @@ stack small.
 - Every booking starts on a UTC half-hour and lasts 30 minutes. Two partial
   unique indexes prevent double bookings for the student and the teacher,
   including simultaneous requests. A failed reschedule keeps the original slot.
-- A student can mark a booking complete once its end time has passed, or
+- A student can mark a booking complete at or after its end time, or
   reopen it to mark it incomplete. Only scheduled bookings can move or be
   cancelled. Cancellation releases the slot and preserves a read-only record.
 - The `get_available_slots` RPC takes a teacher ID, date and IANA timezone.

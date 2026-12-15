@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { Enums } from '@/types/database.types';
 
 type Role = Enums<'user_role'>;
-type User = { id: string; email: string; role: Role };
+export type User = { id: string; email: string; role: Role };
 type Identity =
   | { status: 'authenticated'; user: User }
   | { status: 'signed-out' | 'missing-profile' | 'unavailable' };
