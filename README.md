@@ -5,6 +5,11 @@ strict TypeScript and local Supabase. Students can register, sign in and
 manage their own consultations on desktop or mobile. Admins have read-only
 access to all bookings through the admin dashboard.
 
+Supabase Auth handles email and password sessions. The app uses
+`@supabase/ssr` and `@supabase/supabase-js` to access PostgreSQL as the
+signed-in user. Next.js Route Handlers expose the same JSON endpoints to
+the dashboards and the HTTP tests.
+
 ## Run locally
 
 Use Node.js 24, npm 11 and a running Docker engine with Linux containers.
@@ -70,7 +75,13 @@ without waiting. The [pgTAP suites](supabase/tests/database) expect the local
 fixtures and roll back their changes. Run them against a fresh demo database
 if you've edited the sample bookings.
 
-## Try the student dashboard
+## Reviewer walkthrough
+
+Start with **Sign up** using a new email address. The empty dashboard shows
+what a new student sees. Sign out, then use the demo accounts to try the
+remaining steps. You can use a second browser profile for the other student.
+
+### Student dashboard
 
 1. Sign in as `student1@example.com`. **My consultations** lists the latest
    scheduled date first. Filter by status or use the page controls to browse.
@@ -79,16 +90,19 @@ if you've edited the sample bookings.
    then choose a date and an available 30-minute slot. Times use the browser's
    timezone. The picker shows the UTC offset to distinguish repeated times
    when clocks change.
-3. Choose **Reschedule** to see the current booking and change only its time.
+3. Sign in as `student2@example.com` in the second profile. Check that the
+   booking is absent from this student's list and the same teacher's reserved
+   time is unavailable. Return to the first profile.
+4. Choose **Reschedule** to see the current booking and change only its time.
    The Back link returns to the filtered list. If another student takes a slot
    while the form is open, choose a new time without retyping the details.
-4. Choose **Cancel** and confirm. The slot becomes available again and the
+5. Choose **Cancel** and confirm. The slot becomes available again and the
    cancelled booking stays visible in your history.
-5. Find the seeded **Review assignment feedback** booking under **Scheduled**.
+6. Find the seeded **Review assignment feedback** booking under **Scheduled**.
    Once a booking ends, it is labelled **Incomplete** until you choose
    **Mark complete**. Use **Mark incomplete** to reopen it.
 
-## Try the admin dashboard
+### Admin dashboard
 
 Sign in as `admin@example.com` and open [All consultations](http://localhost:3000/admin).
 The demo starts with eight bookings across two students. The Student column
@@ -112,19 +126,31 @@ writes to students managing their own bookings.
 | `npm run typecheck`    | Generate Next.js route types and run TypeScript without emitting code |
 | `npm test`             | Run unit tests without a running server                               |
 | `npm run test:api`     | Run HTTP integration tests against the local app and Supabase         |
+| `npm run test:e2e`     | Run Playwright in Chromium against the local app and Supabase         |
 | `npm run db:test`      | Run the pgTAP tests against local Supabase                            |
 | `npm run db:types`     | Regenerate and format the public schema types from local Supabase     |
 | `npm run build`        | Build the production app                                              |
 | `npm start`            | Serve the production build after stopping the dev server              |
 
-## Checking the consultation API
+## Running integration and browser tests
 
-After local setup, start Next.js with `npm run dev -- --hostname 127.0.0.1`.
-Keep it running on port 3000 and use a second terminal for the tests.
+With local Supabase running, stop the development server. Install the Chromium
+binary once, then build and serve the app on the loopback address.
 
 ```sh
+npx playwright install chromium
+npm run build
+npm start -- --hostname 127.0.0.1
+```
+
+Keep the server running on port 3000. From the project root in a second
+terminal, run the suites in order on the original local demo fixtures.
+
+```sh
+npm run check
 npm run db:test
 npm run test:api
+npm run test:e2e
 ```
 
 The [HTTP tests](tests/api/consultations.test.ts) expect the local demo data,
@@ -132,13 +158,20 @@ The [HTTP tests](tests/api/consultations.test.ts) expect the local demo data,
 `supabase_db_lite-lms`. They sign in as both students and the admin, exercise
 all six endpoints and race simultaneous bookings. Run one suite at a time.
 
-The test helper uses Docker and psql to insert an elapsed fixture in a
-transaction, as in the seed script. Each run marks its bookings with a
-unique reason and removes only those rows during teardown. The suite
-does not reset the database. The application uses only the signed-in
-caller's Supabase client.
+The [browser tests](tests/e2e/consultations.spec.ts) cover signup, login,
+logout, booking changes, slot conflicts, role isolation and admin filtering.
+They use separate browser sessions and UTC for deterministic slot selection.
+The shared helper uses Docker and psql to create an elapsed booking, then
+checks it through the app before the tests submit changes. Teardown removes
+only the run's bookings and temporary signup. Neither suite resets the database.
+The application uses only the signed-in caller's Supabase client.
 
-### Endpoints
+If running a second local stack, set `TEST_APP_PORT` to that Next.js port and
+`TEST_SUPABASE_PROJECT` to the matching local Supabase project ID in the test
+terminal. The defaults are `3000` and `lite-lms`. Set the public URL and key
+in that project's `.env.local` before building.
+
+## Consultation API
 
 Sign in through the app first. Requests use its session cookies. Send
 same-origin writes with `Content-Type: application/json`.
@@ -226,6 +259,20 @@ the requested slot is still free before the app reports success.
 
 After a migration, run `npm run db:types` and include the updated
 [database types](src/types/database.types.ts) with the migration.
+
+## Limitations and future improvements
+
+- Teachers are seeded scheduling resources. Bookings are confirmed immediately
+  and available around the clock. Teacher accounts, working hours and approvals
+  would require additional availability rules.
+- Fixed 30-minute slots make equal starts sufficient to detect conflicts.
+  Variable durations would need a range-based overlap check.
+- Cancelled bookings remain visible. Rescheduling updates the start time in
+  place, so a full audit trail would require separate history records.
+- Admins refresh to see changes from other sessions. Notifications and live
+  updates are possible extensions.
+- This submission targets local evaluation. A hosted release would need its
+  own authentication settings, production data provisioning and CI/CD checks.
 
 **Test environment** — Windows, Node.js 24.14.0, npm 11.9.0, Docker Engine
 28.3.2 and Supabase CLI 3.6.0.

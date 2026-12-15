@@ -1,15 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { listConsultations } from '@/features/consultations/queries';
-import {
-  createElapsedFixture,
-  james,
-  login,
-  reason,
-  removeFixtures,
-  request,
-  sarah,
-} from './local';
+import { createElapsedFixture, james, reason, removeFixtures, sarah } from '../local';
+import { login, request } from './local';
 
 const sunday = new Date();
 sunday.setUTCDate(sunday.getUTCDate() + 56 - sunday.getUTCDay());

@@ -2,6 +2,9 @@ node_modules/
 .next/
 out/
 coverage/
+playwright-report/
+test-results/
+/lite-lms.zip
 *.tsbuildinfo
 next-env.d.ts
 *.log
