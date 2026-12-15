@@ -27,4 +27,16 @@
   .auth-art {
     background: radial-gradient(ellipse at 45% 42%, #eff9e9, #e2f3e6 60%, #d7efe1);
   }
+
+  .consultation-grid {
+    @apply grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4;
+    @media (width >= 64rem) {
+      grid-template-columns: 1.13fr 1.04fr minmax(0, 1.25fr) 7.1rem 11rem;
+      @apply gap-x-4 px-6;
+    }
+  }
+
+  .form-control {
+    @apply min-h-12 w-full min-w-0 rounded-xl border border-[#cdd8d3] bg-white px-3 py-2 text-base text-foreground shadow-xs outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/12 disabled:bg-[#f4f7f5] disabled:text-muted aria-invalid:border-red-600;
+  }
 }

@@ -92,6 +92,18 @@ export async function listConsultations(
   };
 }
 
+export async function getStudentConsultation(client: Client, studentId: string, id: string) {
+  const { data } = await client
+    .from('consultations')
+    .select(columns)
+    .eq('id', id)
+    .eq('student_id', studentId)
+    .maybeSingle()
+    .throwOnError();
+
+  return data ? toConsultation(data) : null;
+}
+
 export async function bookConsultation(client: Client, booking: Booking) {
   const { data } = await client
     .from('consultations')

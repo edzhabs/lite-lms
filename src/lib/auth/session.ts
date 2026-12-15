@@ -42,8 +42,11 @@ export async function getCurrentUser(
   }
 }
 
-export async function requireRole(requiredRole: Role) {
-  const identity = await getCurrentUser();
+export async function requireRole(
+  requiredRole: Role,
+  client?: Awaited<ReturnType<typeof createClient>>,
+) {
+  const identity = await getCurrentUser(client);
   if (identity.status !== 'authenticated') redirect('/login');
   if (identity.user.role !== requiredRole) redirect(getDashboardPath(identity.user.role));
   return identity.user;

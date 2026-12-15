@@ -15,7 +15,7 @@ const positiveInteger = z
   .regex(/^[1-9]\d*$/)
   .transform(Number)
   .pipe(z.int32());
-const slotLengthMs = 30 * 60 * 1000;
+export const slotLengthMs = 30 * 60 * 1000;
 
 const scheduledAt = z.iso
   .datetime({ offset: true })

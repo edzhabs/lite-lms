@@ -1,10 +1,9 @@
 # Lite LMS
 
 Lite LMS is a student consultation app built with Next.js 16 App Router,
-strict TypeScript and local Supabase. Users can register, sign in and access
-a protected landing page for their role. Students can book, reschedule,
-cancel, complete and reopen consultations through the API. Admins have
-read-only access to all bookings. The dashboard lists and forms are upcoming.
+strict TypeScript and local Supabase. Students can register, sign in and
+manage their own consultations on desktop or mobile. Admins have read-only
+access to all bookings through the API. The admin list UI is still to come.
 
 ## Run locally
 
@@ -70,6 +69,24 @@ are relative to the reset, so a student can complete an elapsed booking
 without waiting. The [pgTAP suites](supabase/tests/database) expect the local
 fixtures and roll back their changes. Run them against a fresh demo database
 if you've edited the sample bookings.
+
+## Try the student dashboard
+
+1. Sign in as `student1@example.com`. **My consultations** lists the latest
+   scheduled date first. Filter by status or use the page controls to browse.
+   The URL retains your current page and filter.
+2. Select **Book consultation**. Enter a name and reason, select a teacher,
+   then choose a date and an available 30-minute slot. Times use the browser's
+   timezone. The picker shows the UTC offset to distinguish repeated times
+   when clocks change.
+3. Choose **Reschedule** to see the current booking and change only its time.
+   The Back link returns to the filtered list. If another student takes a slot
+   while the form is open, choose a new time without retyping the details.
+4. Choose **Cancel** and confirm. The slot becomes available again and the
+   cancelled booking stays visible in your history.
+5. Find the seeded **Review assignment feedback** booking under **Scheduled**.
+   Once a booking ends, it is labelled **Incomplete** until you choose
+   **Mark complete**. Use **Mark incomplete** to reopen it.
 
 ## Development commands
 
@@ -163,6 +180,19 @@ stack small.
   from browser history reload before the user can continue.
 - Automatic email confirmation is a local testing choice. A hosted setup
   would need email verification and a corresponding confirmation flow.
+
+### Student dashboard
+
+Server pages verify the student role. The rescheduling page reads one
+booking by both consultation ID and student ID, so a direct link works after
+a reload. Interactive reads and writes use the API. TanStack Query separates
+results by student and filters, then refreshes the list and availability
+after a write. A booking with one teacher can affect the student's availability
+with every other teacher.
+
+Booking and rescheduling share a time picker. The browser updates available
+actions as time passes. PostgreSQL checks the actual end time and confirms
+the requested slot is still free before the app reports success.
 
 ### Booking and access rules
 
