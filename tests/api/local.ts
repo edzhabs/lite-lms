@@ -1,12 +1,12 @@
 import { expect } from 'vitest';
-import { app } from '../local';
+import { app, demoPassword } from '../local';
 
 export async function login(email: string) {
   const response = await fetch(app + '/api/auth/login', {
     method: 'POST',
     redirect: 'manual',
     headers: { origin: app, 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password: 'LocalDemo-123!' }),
+    body: JSON.stringify({ email, password: demoPassword(email) }),
   });
   expect(response.status).toBe(200);
   const cookies = response.headers.getSetCookie();

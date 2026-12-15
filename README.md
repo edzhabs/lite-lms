@@ -56,7 +56,7 @@ npx supabase db reset
 npm run db:test
 ```
 
-All three fictional accounts use the local-only password `LocalDemo-123!`.
+The two demo students use `LocalDemo-123!`. The demo admin uses `12345678`.
 Never provision these accounts in a hosted environment.
 
 | Email                  | Role    | Landing page | Database access after reset |

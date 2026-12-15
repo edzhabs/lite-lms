@@ -8,6 +8,11 @@ export const reason = `Test ${randomUUID()}`;
 export const signupEmail = `test-${randomUUID()}@example.com`;
 export const sarah = '20000000-0000-4000-8000-000000000001';
 export const james = '20000000-0000-4000-8000-000000000002';
+export const studentDemoPassword = 'LocalDemo-123!';
+
+export function demoPassword(email: string) {
+  return email === 'admin@example.com' ? '12345678' : studentDemoPassword;
+}
 
 function runFixtureSql(sql: string) {
   const env = parseEnv(readFileSync('.env.local', 'utf8'));

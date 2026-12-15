@@ -1,13 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createElapsedFixture, reason, removeFixtures, signupEmail } from '../local';
+import {
+  createElapsedFixture,
+  demoPassword,
+  reason,
+  removeFixtures,
+  signupEmail,
+  studentDemoPassword,
+} from '../local';
 
-const password = 'LocalDemo-123!';
+const password = studentDemoPassword;
 const bookingReason = 'Booking ' + reason;
 
 async function signIn(page: Page, account: 'student1' | 'student2' | 'admin') {
+  const email = account + '@example.com';
   await page.goto('/login');
-  await page.getByLabel('Email address').fill(account + '@example.com');
-  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(demoPassword(email));
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(account === 'admin' ? '/admin' : '/dashboard');
 }

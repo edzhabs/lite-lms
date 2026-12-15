@@ -8,13 +8,13 @@ insert into auth.users (
 )
 select
   '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated',
-  email, extensions.crypt('LocalDemo-123!', extensions.gen_salt('bf')), now(),
+  email, extensions.crypt(password, extensions.gen_salt('bf')), now(),
   '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', ''
 from (values
-  ('10000000-0000-4000-8000-000000000001'::uuid, 'student1@example.com'),
-  ('10000000-0000-4000-8000-000000000002'::uuid, 'student2@example.com'),
-  ('10000000-0000-4000-8000-000000000003'::uuid, 'admin@example.com')
-) as accounts(id, email);
+  ('10000000-0000-4000-8000-000000000001'::uuid, 'student1@example.com', 'LocalDemo-123!'),
+  ('10000000-0000-4000-8000-000000000002'::uuid, 'student2@example.com', 'LocalDemo-123!'),
+  ('10000000-0000-4000-8000-000000000003'::uuid, 'admin@example.com', '12345678')
+) as accounts(id, email, password);
 
 insert into auth.identities (user_id, provider_id, provider, identity_data, created_at, updated_at)
 select id, id::text, 'email',
