@@ -1,9 +1,10 @@
 # Lite LMS
 
 Lite LMS is a student consultation app built with Next.js 16 App Router,
-strict TypeScript and local Supabase. The database supports booking,
-rescheduling, cancellation and completion. The current web preview checks
-Supabase Auth connectivity. Sign-in screens and dashboards are upcoming.
+strict TypeScript and local Supabase. Users can register, sign in and access
+a protected landing page for their role. The database supports booking,
+rescheduling, cancellation and completion. The consultation API and dashboard
+lists are still to come.
 
 ## Run locally
 
@@ -29,17 +30,20 @@ the app without a hosted Supabase account.
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key beginning with `sb_publishable_` |
 
 3. Run `npm run dev` and open [localhost:3000](http://localhost:3000).
-   Look for **Supabase Auth online**. If Auth is unreachable, check Docker
-   and `npx supabase status`, then select **Recheck**. Restart the dev server
-   after changing the environment file.
+   Sign in with a demo account below, or choose **Sign up** and enter an
+   email address and a password of at least eight characters. Local Supabase
+   confirms the email automatically and signs you in as a student.
+   Restart the dev server after changing the environment file.
 
 Stop Next.js with Ctrl+C and run `npx supabase stop` to stop the local stack.
+If your stack was already running before the Auth settings changed, run
+`npx supabase stop` followed by `npx supabase start` to load them.
 
 ## Local database and demo accounts
 
 The first start of a fresh stack applies the [SQL migrations](supabase/migrations)
-and [seed data](supabase/seed.sql). If you already ran the foundation preview,
-rebuild the disposable local database to load the schema and demo accounts.
+and [seed data](supabase/seed.sql). Only reset a disposable local database
+if it predates the migrations or you need to restore the demo fixtures.
 **This deletes existing local data.** Check that `npx supabase status` shows
 the local project on port 54322 before running the reset.
 
@@ -49,14 +53,17 @@ npm run db:test
 ```
 
 All three fictional accounts use the local-only password `LocalDemo-123!`.
-They can sign in through the local Supabase Auth client. Never provision
-these accounts in a hosted environment.
+Never provision these accounts in a hosted environment.
 
-| Email                  | Role    | Visible consultations after reset |
-| ---------------------- | ------- | --------------------------------- |
-| `student1@example.com` | Student | Five for Alex Taylor              |
-| `student2@example.com` | Student | Three for Sam Lee                 |
-| `admin@example.com`    | Admin   | All eight, read-only              |
+| Email                  | Role    | Landing page | Database access after reset |
+| ---------------------- | ------- | ------------ | --------------------------- |
+| `student1@example.com` | Student | `/dashboard` | Five for Alex Taylor        |
+| `student2@example.com` | Student | `/dashboard` | Three for Sam Lee           |
+| `admin@example.com`    | Admin   | `/admin`     | All eight, read-only        |
+
+To check permissions, sign in as a student and open `/admin`. You should
+return to `/dashboard`. Sign out, then sign in as the admin and try the
+reverse. While signed out, both pages redirect to `/login`.
 
 The four teachers are scheduling resources without accounts. Fixture times
 are relative to the reset, so a student can complete an elapsed booking
@@ -83,13 +90,27 @@ if you've edited the sample bookings.
 
 The [Supabase starter](https://github.com/vercel/next.js/tree/canary/examples/with-supabase)
 provides the basis for separate browser and request-scoped server clients.
-Next.js Proxy forwards refreshed cookies and cache headers. Protected routes
-will still need to verify the caller and enforce permissions. The preview's
-health check only confirms that the Auth service responds.
 
 Local Supabase runs PostgreSQL 17, the Data API, Auth, Studio and an email inbox.
 Storage, Realtime, Edge Functions and analytics are disabled to keep the local
 stack small.
+
+### Authentication
+
+- The forms use React Hook Form and Zod. Same-origin POST requests go to
+  `/api/auth/signup`, `/api/auth/login` and `/api/auth/logout`. The first two
+  accept only `email` and `password` as JSON. Handlers return a destination
+  or an error and keep session tokens out of the JSON response.
+- Next.js Proxy refreshes cookies on page requests. Auth handlers manage
+  their own cookies. The [server check](src/lib/auth/session.ts) verifies
+  identity with `getClaims()` and reads the role from the protected profile.
+  A missing profile denies access. Users cannot grant themselves admin
+  access by changing their account metadata.
+- Signing out ends the current session. A full page navigation clears
+  in-memory state, and other open tabs recheck the session. Pages restored
+  from browser history reload before the user can continue.
+- Automatic email confirmation is a local testing choice. A hosted setup
+  would need email verification and a corresponding confirmation flow.
 
 ### Booking and access rules
 

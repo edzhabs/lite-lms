@@ -11,6 +11,8 @@
     "major_version": 17,
   },
   "auth": {
+    "minimum_password_length": 8,
+    "email": { "enable_confirmations": false },
     "site_url": "http://localhost:3000",
     "additional_redirect_urls": ["http://127.0.0.1:3000"],
   },

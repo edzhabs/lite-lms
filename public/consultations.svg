@@ -1,7 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 200" fill="none">
-  <ellipse cx="140" cy="177" rx="109" ry="8" fill="#dfebe0"/>
-  <g stroke="#173f37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <g transform="rotate(-7 130 100)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" fill="none">
+  <ellipse cx="300" cy="363" rx="243" ry="16" fill="#b5ddc8"/>
+  <circle cx="304" cy="207" r="174" fill="#f8fff3"/>
+  <g stroke="#173f37" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g stroke-width="2.5">
+      <path d="M63 202C14 128 93 109 109 134S85 174 75 128C61 53 192 60 235 76" stroke="#689b8a" stroke-dasharray="6 10"/>
+      <path d="M442 59l104-28-30 68-27-15-19 18 1-28z" fill="#fff"/>
+      <path d="m470 102 1-28 75-43-62 50-14 21Z" fill="#7ebba0"/>
+      <path d="m484 81 32 18m-27-15-19 18" />
+      <path d="M413 37q1 17 16 18-15 1-16 18-1-17-16-18 15-1 16-18ZM123 155q1 14 14 15-13 1-14 15-1-14-14-15 13-1 14-15Z" fill="#ffd26e"/>
+      <path d="M548 144v15m-7-7h14M144 23v15m-7-7h14M45 254v15m-7-7h14" stroke="#5e9983"/>
+      <circle cx="191" cy="47" r="4" fill="#ffd26e" stroke="none"/>
+      <circle cx="82" cy="211" r="4" fill="#2d8065" stroke="none"/>
+    </g>
+    <!-- Leaves behind the clock -->
+    <path d="M447 283q-64-99-12-154 55 51 12 154Z" fill="#6fbd84"/>
+    <path d="M460 270q-16-109 60-133 15 87-60 133Z" fill="#308769"/>
+    <path d="M464 291q8-80 96-82c-7 45-43 78-96 82Z" fill="#a9da89"/>
+    <path d="M449 289q-3-88-14-126m21 125q8-54 47-114m-37 116q23-37 67-63" stroke-width="3"/>
+    <path d="M429 284h98l-9 65q-2 12-14 12h-52a12 12 0 0 1-13-12z" fill="#f0ad65"/>
+    <rect x="423" y="276" width="110" height="20" rx="7" fill="#ffce87"/>
+    <!-- Calendar -->
+    <g transform="translate(75 57) scale(1.62) rotate(-6 130 100)" stroke-width="2.6">
       <rect x="54" y="34" width="157" height="131" rx="16" fill="#126455"/>
       <rect x="48" y="28" width="157" height="131" rx="16" fill="#fffefa"/>
       <path d="M48 66V44q0-16 16-16h125q16 0 16 16v22z" fill="#a8df90"/>
@@ -10,11 +29,22 @@
       <circle cx="109" cy="112" r="14" fill="#10604e" stroke="none"/>
       <path d="m103 112 4 4 8-9" stroke="white"/>
     </g>
-    <circle cx="206" cy="136" r="43" fill="#f4ad47"/>
-    <circle cx="206" cy="136" r="34" fill="#fff9e8"/>
-    <path d="M206 114v22l14 9"/>
-    <circle cx="206" cy="136" r="3" fill="#173f37"/>
-    <path d="M231 33q0 15 14 15-14 0-14 15 0-15-14-15 14 0 14-15Z" fill="#ffca60" stroke-width="2"/>
-    <path d="m24 69 7 5m-14 17 10-1m219-9 7-6" stroke="#5d9679"/>
+    <!-- Books -->
+    <path d="M85 319h242c-9 10-9 31 0 41H85c-28 0-28-41 0-41Z" fill="#fff7e6"/>
+    <path d="M105 326h210m-204 13h171m-161 11h129" stroke="#e9daba"/>
+    <path d="M122 319H85c-28 0-28 41 0 41h37z" fill="#158370"/>
+    <path d="M329 319H85c-28 0-28 41 0 41h244" stroke-width="5"/>
+    <path d="M81 328v21m11-21v21" stroke="#afe5ad" stroke-width="3"/>
+    <path d="M93 280h181c29 0 29 39 0 39H93c8-12 8-27 0-39Z" fill="#fffefa"/>
+    <path d="M268 280h6c29 0 29 39 0 39h-6z" fill="#e5a34d"/>
+    <path d="M92 280h182c29 0 29 39 0 39H92" stroke="#173f37" stroke-width="5"/>
+    <path d="M105 294h132m-112 12h126" stroke="#d5e4d3" stroke-width="2.5"/>
+    <path d="M141 294h24v41l-12-9-12 9Z" fill="#ffbd5a"/>
+    <!-- Clock -->
+    <circle cx="394" cy="284" r="80" fill="#f5ae4b" stroke-width="4"/>
+    <circle cx="394" cy="284" r="65" fill="#fffaf0" stroke-width="4"/>
+    <path d="M394 229v6m55 49h-6m-49 55v-6m-55-49h6"/>
+    <path d="M394 249v35l26 17" stroke-width="6"/>
+    <circle cx="394" cy="284" r="6" fill="#173f37"/>
   </g>
 </svg>

@@ -2,4 +2,29 @@
 
 @theme {
   --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --color-foreground: #153c35;
+  --color-muted: #566b65;
+  --color-primary: #116452;
+}
+
+@layer components {
+  .page-title {
+    @apply text-[2rem] leading-tight font-semibold tracking-[-0.045em] sm:text-[2.5rem];
+  }
+
+  .field-icon {
+    @apply pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-muted;
+  }
+
+  .text-link {
+    @apply font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4;
+  }
+
+  .field-error {
+    @apply text-sm text-red-700;
+  }
+
+  .auth-art {
+    background: radial-gradient(ellipse at 45% 42%, #eff9e9, #e2f3e6 60%, #d7efe1);
+  }
 }
